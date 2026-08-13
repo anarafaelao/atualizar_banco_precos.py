@@ -99,10 +99,11 @@ def estimar_preco_com_impostos(preco, obs):
     m3 = re.search(r'icms-st r\$\s*([\d\.,]+)/un', obs_low)
     if m3:
         add += parse_money(m3.group(1))
-    if 'nao incluso' in obs_low or 'nao inclusos' in obs_low:
-        m4 = re.search(r'icms\s*([\d\.,]+)%', obs_low)
-        if m4:
-            add += preco * parse_money(m4.group(1)) / 100
+    for clausula in obs_low.split(';'):
+        if 'icms' in clausula and ('nao incluso' in clausula or 'nao inclusos' in clausula):
+            m4 = re.search(r'icms\s*([\d\.,]+)%', clausula)
+            if m4:
+                add += preco * parse_money(m4.group(1)) / 100
     return round(preco + add, 4)
 
 # ---------------------------------------------------------------------
